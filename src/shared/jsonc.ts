@@ -1,126 +1,83 @@
 /**
- * Strips comments from JSONC content while respecting string boundaries.
- * Handles // and /* comments, URLs in strings, and escaped quotes.
- * Also removes trailing commas to support more relaxed JSONC format.
+ * Minimal JSON-with-comments stripper.
+ *
+ * Removes `// line comments`, `/* block comments *\/`, and trailing commas
+ * before `}` or `]`. It respects string literals (including escaped quotes),
+ * so comment-like sequences inside strings survive untouched. This is not a
+ * full JSON5 parser; it just handles what a human-authored jsonc config file
+ * usually contains.
  */
-export function stripJsoncComments(content: string): string {
-  let result = "";
+
+export function stripJsonComments(input: string): string {
+  const length = input.length;
+  let out = "";
   let i = 0;
   let inString = false;
-  let inSingleLineComment = false;
-  let inMultiLineComment = false;
+  let stringQuote: '"' | "'" | null = null;
+  let inLineComment = false;
+  let inBlockComment = false;
 
-  while (i < content.length) {
-    const char = content[i];
-    const nextChar = content[i + 1];
+  while (i < length) {
+    const ch = input[i] ?? "";
+    const next = i + 1 < length ? input[i + 1] : "";
 
-    if (!inSingleLineComment && !inMultiLineComment) {
-      if (char === '"') {
-        // Count consecutive backslashes before this quote
-        let backslashCount = 0;
-        let j = i - 1;
-        while (j >= 0 && content[j] === "\\") {
-          backslashCount++;
-          j--;
-        }
-        // Quote is escaped only if preceded by ODD number of backslashes
-        // e.g., \" = escaped, \\" = not escaped (escaped backslash + quote)
-        if (backslashCount % 2 === 0) {
-          inString = !inString;
-        }
-        result += char;
-        i++;
-        continue;
+    if (inLineComment) {
+      if (ch === "\n") {
+        inLineComment = false;
+        out += ch;
       }
+      i += 1;
+      continue;
+    }
+
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i += 2;
+      } else {
+        i += 1;
+      }
+      continue;
     }
 
     if (inString) {
-      result += char;
-      i++;
-      continue;
-    }
-
-    if (!inSingleLineComment && !inMultiLineComment) {
-      if (char === "/" && nextChar === "/") {
-        inSingleLineComment = true;
+      out += ch;
+      if (ch === "\\" && i + 1 < length) {
+        out += input[i + 1] ?? "";
         i += 2;
         continue;
       }
-
-      if (char === "/" && nextChar === "*") {
-        inMultiLineComment = true;
-        i += 2;
-        continue;
+      if (ch === stringQuote) {
+        inString = false;
+        stringQuote = null;
       }
-    }
-
-    if (inSingleLineComment) {
-      if (char === "\n") {
-        inSingleLineComment = false;
-        result += char;
-      }
-      i++;
+      i += 1;
       continue;
     }
 
-    if (inMultiLineComment) {
-      if (char === "*" && nextChar === "/") {
-        inMultiLineComment = false;
-        i += 2;
-        continue;
-      }
-      if (char === "\n") {
-        result += char;
-      }
-      i++;
+    if (ch === '"' || ch === "'") {
+      inString = true;
+      stringQuote = ch as '"' | "'";
+      out += ch;
+      i += 1;
       continue;
     }
 
-    // Drop structural trailing commas (comma before } or ], allowing
-    // whitespace and comments in between).
-    if (char === "," && isTrailingComma(content, i)) {
-      i++;
+    if (ch === "/" && next === "/") {
+      inLineComment = true;
+      i += 2;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i += 2;
       continue;
     }
 
-    result += char;
-    i++;
+    out += ch;
+    i += 1;
   }
 
-  return result;
-}
-
-/** True when the comma at `commaIndex` is followed only by whitespace/comments then } or ]. */
-function isTrailingComma(content: string, commaIndex: number): boolean {
-  let next = commaIndex + 1;
-  while (next < content.length) {
-    const c = content.charAt(next);
-    const n = content.charAt(next + 1);
-
-    if (/\s/.test(c)) {
-      next++;
-      continue;
-    }
-
-    if (c === "/" && n === "/") {
-      next += 2;
-      while (next < content.length && content.charAt(next) !== "\n") next++;
-      continue;
-    }
-
-    if (c === "/" && n === "*") {
-      next += 2;
-      while (
-        next + 1 < content.length &&
-        !(content.charAt(next) === "*" && content.charAt(next + 1) === "/")
-      ) {
-        next++;
-      }
-      next += 2;
-      continue;
-    }
-
-    return c === "}" || c === "]";
-  }
-  return false;
+  // Strip trailing commas before } or ] (handle whitespace and newlines).
+  return out.replace(/,(\s*[}\]])/g, "$1");
 }

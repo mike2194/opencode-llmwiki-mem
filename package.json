@@ -1,114 +1,42 @@
 {
-  "name": "opencode-mem",
-  "version": "3.2.0",
-  "description": "OpenCode plugin that gives coding agents persistent memory using local Turso vector search",
+  "name": "opencode-llmwiki-mem",
+  "version": "0.1.0",
+  "description": "OpenCode v2 plugin that captures session memory into an llmwiki knowledge base via its local HTTP API.",
   "type": "module",
   "main": "dist/plugin.js",
   "types": "dist/plugin.d.ts",
   "exports": {
-    ".": {
-      "import": "./dist/plugin.js",
-      "types": "./dist/plugin.d.ts"
-    },
-    "./tui": {
-      "import": "./dist/tui.js",
-      "types": "./dist/tui.d.ts"
-    },
-    "./tags": {
-      "import": "./dist/memory/tags.js",
-      "types": "./dist/memory/tags.d.ts"
-    },
-    "./server": {
-      "import": "./dist/plugin.js",
-      "types": "./dist/plugin.d.ts"
-    }
+    ".": { "import": "./dist/plugin.js", "types": "./dist/plugin.d.ts" }
   },
+  "files": ["dist", "skills", "opencode-llmwiki-mem.example.jsonc", "README.md", "LICENSE"],
   "scripts": {
-    "build": "rm -rf dist && bunx tsc && bun run web:build",
-    "pack:remote": "bun run build && bun scripts/pack-remote.mjs",
-    "web:dev": "cd web && bun run dev",
-    "web:build": "cd web && bun run build",
-    "dev": "tsc --watch",
-    "test": "bun test",
-    "bench:recall": "bun scripts/bench-recall.ts",
-    "typecheck": "tsc --noEmit && tsc -p tests --noEmit",
-    "lint": "eslint . --max-warnings=0 && bun run lint:tailwind && bun scripts/check-file-size.mjs",
-    "lint:tailwind": "bun web/scripts/check-tailwind.mjs",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "check": "bun run format:check && bun run lint && bun run typecheck",
-    "prepare": "husky"
+    "build": "rm -rf dist && bunx tsc",
+    "dev": "bunx tsc --watch",
+    "typecheck": "bunx tsc --noEmit",
+    "lint": "bunx eslint . --max-warnings=0",
+    "format": "bunx prettier --write .",
+    "format:check": "bunx prettier --check .",
+    "check": "bun run format:check && bun run lint && bun run typecheck"
   },
-  "keywords": [
-    "opencode",
-    "plugin",
-    "memory",
-    "vector-database",
-    "ai",
-    "coding-agent",
-    "local",
-    "standalone"
-  ],
-  "author": "opencode-mem",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/tickernelz/opencode-mem.git"
-  },
-  "homepage": "https://opencode-mem.zhafron.my.id",
-  "bugs": {
-    "url": "https://github.com/tickernelz/opencode-mem/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "dependencies": {
-    "@opencode/plugin": "^2.4.2",
-    "@tursodatabase/database": "^0.8.4",
-    "franc-min": "^6.2.0",
-    "zod": "^4.6.7"
-  },
-  "optionalDependencies": {
-    "@huggingface/transformers": "^4.3.2",
-    "onnxruntime-node": "1.31.1"
-  },
-  "//": "Requires OpenCode v2 (@opencode/plugin). Local embedding stack is optional (#525): default installs still pull @huggingface/transformers + onnxruntime-node@1.31.1. Remote-only/Docker: use bun run pack:remote or prune those packages (+ onnxruntime-web) after install — do not use --omit=optional alone (drops Turso platform bindings). Pin/override onnxruntime-node@1.31.1 for nested OpenCode installs (#184); Ort::Env teardown fix from 1.24.1 (#225). Intel Mac (darwin/x64) unsupported.",
-  "overrides": {
-    "onnxruntime-node": "1.31.1",
-    "bun-types": "1.4.5"
+  "dependencies": {},
+  "peerDependencies": {
+    "@opencode/plugin": "^2.4.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@opencode/plugin": "^2.4.2",
     "@types/bun": "^1.4.5",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.14.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
-    "prettier-plugin-astro": "^1.1.2",
-    "prettier-plugin-svelte": "^4.2.0",
-    "svelte-eslint-parser": "^1.13.0",
-    "typescript": "6.0.3",
+    "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   },
-  "files": [
-    "dist",
-    "package.json"
-  ],
-  "lint-staged": {
-    "*.{js,mjs,cjs,ts}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.svelte": [
-      "prettier --write"
-    ],
-    "*.astro": [
-      "prettier --write"
-    ],
-    "*.{css,html,json,jsonc,md,yml,yaml}": [
-      "prettier --write"
-    ]
-  }
+  "keywords": ["opencode", "plugin", "memory", "llmwiki", "knowledge-base"],
+  "license": "MIT",
+  "author": "mike2194",
+  "repository": { "type": "git", "url": "git+https://github.com/mike2194/opencode-llmwiki-mem.git" },
+  "homepage": "https://github.com/mike2194/opencode-llmwiki-mem",
+  "bugs": { "url": "https://github.com/mike2194/opencode-llmwiki-mem/issues" }
 }
