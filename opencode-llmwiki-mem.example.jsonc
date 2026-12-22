@@ -1,0 +1,47 @@
+// opencode-llmwiki-mem configuration.
+// Save as ~/.config/opencode/opencode-llmwiki-mem.jsonc
+{
+  "llmwiki": {
+    // Where the llmwiki desktop app serves its local API. Default is correct for a stock install.
+    "baseUrl": "http://127.0.0.1:19828",
+    // Name of the llmwiki project that holds OpenCode memory pages. Create it in the llmwiki UI.
+    "projectName": "opencode-memory",
+    // Optional. If null, the plugin reads LLM_WIKI_API_TOKEN from the environment.
+    "token": null,
+    // HTTP timeout per request in milliseconds.
+    "timeoutMs": 15000
+  },
+  // Top-level folder inside wiki/ that holds every workspace subtree.
+  "pathPrefix": "opencode-memory",
+  "capture": {
+    // Save a snippet when the session is idle. Turn off to capture only when the user asks.
+    "enabled": true,
+    "idleDelayMs": 30000,
+    "maxPromptChars": 2000,
+    "maxAssistantChars": 4000
+  },
+  "compaction": {
+    // Write a digest page when OpenCode compacts the session.
+    "enabled": true
+  },
+  "skill": {
+    // Location of the user-editable SKILL.md that drives when memory is saved.
+    "path": "~/.config/opencode/skills/llmwiki-memory/SKILL.md",
+    // If true, the plugin creates a default SKILL.md the first time this path is missing.
+    "seedIfMissing": true,
+    // When true, the agent may invoke the skill without an explicit user cue.
+    "autoinvoke": false,
+    "name": "llmwiki-memory",
+    "description": "Capture and recall OpenCode session memory in llmwiki."
+  },
+  "dreaming": {
+    // The plugin runs a scheduled review that lists recent snippets and writes a dream page.
+    // Set enabled to false or intervalMinutes to 0 to turn it off.
+    "enabled": true,
+    "intervalMinutes": 1440,
+    "lookbackHours": 168,
+    "maxSnippets": 50
+  },
+  // "silent", "info" or "debug".
+  "logLevel": "info"
+}

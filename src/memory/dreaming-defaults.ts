@@ -1,1 +1,0 @@
-export const DREAMING_RELATED_THRESHOLD = 0.75;
